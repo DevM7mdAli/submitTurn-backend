@@ -26,7 +26,10 @@ export const authUser = async (req: Request, res:Response, next:NextFunction) =>
 
         const token = header?.split(" ")[1];
         const payload:any = verifyToken(token) ;
-        const user = await db.select({id:Dusers.id, email : Dusers.email
+        const user = await db.select({
+          id:Dusers.id,
+          email : Dusers.email,
+          role:Dusers.role
         }).from(Dusers).where(eq(Dusers.id, payload?.userID));
 
         if(!user || user.length === 0){
@@ -39,3 +42,19 @@ export const authUser = async (req: Request, res:Response, next:NextFunction) =>
     }
 
 }
+
+export const checkRole = (roles: string[]) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+      const user = (req as any).user;
+
+      if (!user || !user.role) {
+          return next(new AppError(401, "Authentication error, please log in again."));
+      }
+
+      if (!roles.includes(user.role)) {
+          return next(new AppError(403, "Forbidden: You do not have permission for this action."));
+      }
+
+      next();
+  };
+};

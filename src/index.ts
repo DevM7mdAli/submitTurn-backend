@@ -3,6 +3,8 @@ import authenss from "./routes/authen"
 import postRoute from "./routes/postRoute"
 import errorHandler, { AppError } from './middleware/error.middleware';
 import { authUser } from './middleware/auth.middleware';
+import companyRoutes from "./routes/companyRoute"; 
+
 const app = express();
 const PORT: number= 3000;
 
@@ -10,6 +12,7 @@ app.use(express.json());
 
 app.use("/auth", authenss);
 app.use("/post", postRoute);
+app.use("/company", companyRoutes);
 
 app.use(authUser);
 //every route under this authUser middleware is protected

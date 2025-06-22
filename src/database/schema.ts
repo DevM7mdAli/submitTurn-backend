@@ -1,27 +1,34 @@
-import { pgTable, serial, varchar, integer } from "drizzle-orm/pg-core";
+import { pgTable, serial, varchar, integer ,text ,date} from "drizzle-orm/pg-core";
 
 export const applicants = pgTable("T_applicant", {
   id: serial("id").primaryKey(),
-  postID: integer("postID").notNull(),       // FK to posts
-  studentid: integer("studentid").notNull(), // FK to users (students)
-  urlCV: varchar("urlCV", { length: 255 }),
-  status: varchar("status", { length: 50 }),
+  postId: integer("post_id").notNull(),       // FK to posts table
+  studentId: integer("student_id").notNull(), // FK to users table (students)
+  urlCV: varchar("url_cv", { length: 255 }),  // URL to the CV
+  status: varchar("status", { length: 50 }),  // e.g., pending, accepted, rejected
 });
 
 export const companies = pgTable("company", {
-    id: serial("id").primaryKey(),
-    ownerid: integer("ownerid").notNull(), // FK to users
-    name: varchar("name", { length: 100 }).notNull(),
-    location: varchar("location", { length: 100 }),
-    companyEmail: varchar("company_email", { length: 100 }).notNull(),
-  });
+  id: serial("id").primaryKey(),
+  ownerid: integer("ownerid").notNull(), // FK to users table
+  name: varchar("name", { length: 100 }).notNull(),
+  location: varchar("location", { length: 100 }),
+  companyEmail: varchar("company_email", { length: 100 }).notNull(),
+  companyLogo: varchar("company_logo", { length: 255 }), // assuming it's a URL or path
+});
 
-export const posts = pgTable("postT", {
-    id: serial("id").primaryKey(),
-    companyid: integer("companyid").notNull(), // FK to companies
-    name: varchar("name", { length: 100 }).notNull(),
-    place: varchar("place", { length: 100 }),
-  });
+export const posts = pgTable("post", {
+  id: serial("id").primaryKey(),
+  companyid: integer("companyid").notNull(), // Foreign key to company table
+  name: varchar("name", { length: 100 }).notNull(),
+  place: varchar("place", { length: 100 }),
+  postImage: varchar("post_image", { length: 255 }), // path or URL
+  position: varchar("position", { length: 100 }),
+  jobDescription: text("job_desctiption"), // Keep the same column name in DB, alias in code
+  duration: varchar("duration", { length: 50 }),
+  deadline: date("deadline"),
+  type: varchar("type", { length: 50 }),
+});
 
   export const Dusers = pgTable("usersT", {
     id: serial("id").primaryKey(),
