@@ -2,7 +2,7 @@ import { Request, Response , NextFunction} from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { db } from "../database/client";
-import { Dusers } from "../database/schema";
+import { companies, Dusers } from "../database/schema";
 import { eq } from "drizzle-orm";
 import { AppError } from "../middleware/error.middleware";
 import { assignToken } from "../utils/jwt";
@@ -10,40 +10,57 @@ import { assignToken } from "../utils/jwt";
 
 
 
-export const registerUser = async (req: Request, res: Response , next:NextFunction) => {
+export const registerUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
+      const { name, email, password, role, picture, ...companyDetails } = req.body;
 
-    const email = req.body?.email;
-    const password = req.body?.password;
-    const name = req.body?.name;
-    const role = req.body?.role;
-        
-    if (!email || !password || !name || !role){
-      throw new AppError(400, "need information about user")
-    }
-    const existUser = await db.select().from(Dusers).where(eq(Dusers.email, email));
-    if(existUser.length > 0){
-      throw new AppError(401,"User already exists");
-    }
-    
-    const hashedPassword = await bcrypt.hash(password, 10);
-    const newUser = await db.insert(Dusers).values({email, password:hashedPassword, name, role}).returning();
-    if(!newUser || newUser.length === 0){
-      throw new AppError(400,"Failed to register user Try again");
-    }
+      if (!name || !email || !password || !role) {
+          return next(new AppError(400, "Name, email, password, and role are required."));
+      }
+      
+      const existingUser = await db.select().from(Dusers).where(eq(Dusers.email, email));
+      if (existingUser.length > 0) {
+          return next(new AppError(409, "User with this email already exists."));
+      }
 
-    const createdUser = newUser[0];
-    const tokenPayload = {
-      id:createdUser.id,
-      email:createdUser.email,
-      name:createdUser.name,
-      role:createdUser.role
-    };
-    const token = assignToken({userID: tokenPayload.id});
-    res.status(201).json({message:"User registered successfully",  data: {token}});
-    
+      const hashedPassword = await bcrypt.hash(password, 10);
+
+      const result = await db.transaction(async (tx) => {
+          const newUser = await tx.insert(Dusers).values({
+              name,
+              email,
+              password: hashedPassword,
+              role,
+              picture: picture || null// <-- Added the picture field here
+          }).returning({ id: Dusers.id });
+
+          const newUserId = newUser[0].id;
+
+          if (role === 'company') {
+              const { companyName, location, companyEmail } = companyDetails;
+              if (!companyName || !companyEmail) {
+                  throw new AppError(400, "For a company role, companyName and companyEmail are required.");
+              }
+
+              await tx.insert(companies).values({
+                  ownerid: newUserId,
+                  name: companyName,
+                  location,
+                  companyEmail,
+              });
+          }
+
+          return { userId: newUserId };
+      });
+
+      const token = assignToken({ userID: result.userId });
+      res.status(201).json({
+          message: "User registered successfully",
+          data: { token },
+      });
+
   } catch (error) {
-    next(error);
+      next(error);
   }
 };
 

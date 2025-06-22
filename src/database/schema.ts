@@ -30,10 +30,11 @@ export const posts = pgTable("post", {
   type: varchar("type", { length: 50 }),
 });
 
-  export const Dusers = pgTable("usersT", {
-    id: serial("id").primaryKey(),
-    name: varchar("name", { length: 100 }),
-    email: varchar("email", { length: 100 }).unique(),
-    password: varchar("password", { length: 100 }).notNull(),
-    role: varchar("role", { length: 20 }), 
-  });
+export const Dusers = pgTable("usersT", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 100 }),
+  email: varchar("email", { length: 100 }).unique(),
+  password: varchar("password", { length: 100 }).notNull(),
+  role: varchar("role", { length: 20 }), 
+  picture: varchar("picture", { length: 255 }), // Add this line!
+});
