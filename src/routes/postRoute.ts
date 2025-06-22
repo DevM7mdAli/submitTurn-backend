@@ -1,11 +1,11 @@
 import {Router, Request, Response} from "express";
-import { createPost, getPosts, updatePost, deletePost } from "../controller/postController";
+import { createPost, getCompanyPosts, updatePost, deletePost } from "../controller/postController";
 import { authUser,checkRole } from "../middleware/auth.middleware";
 
 const router: Router = Router();
 
 
-router.get("/", getPosts);
+router.get("/display",authUser, getCompanyPosts);
 //anyone can view posts
 
 router.post("/create", authUser, checkRole(['company']), createPost);

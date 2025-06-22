@@ -31,7 +31,7 @@ app.get("/home" , (req,res) => {
 
 
 //custom error handler
-//app.use(errorHandler);
+app.use(errorHandler);
 
 app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);

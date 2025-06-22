@@ -21,13 +21,13 @@ export const posts = pgTable("post", {
   id: serial("id").primaryKey(),
   companyid: integer("companyid").notNull(), // Foreign key to company table
   name: varchar("name", { length: 100 }).notNull(),
-  place: varchar("place", { length: 100 }),
-  postImage: varchar("post_image", { length: 255 }), // path or URL
-  position: varchar("position", { length: 100 }),
-  jobDescription: text("job_desctiption"), // Keep the same column name in DB, alias in code
-  duration: varchar("duration", { length: 50 }),
-  deadline: date("deadline"),
-  type: varchar("type", { length: 50 }),
+  place: varchar("place", { length: 100 }).notNull(),
+  postImage: varchar("post_image", { length: 255 }).notNull(), // path or URL
+  position: varchar("position", { length: 100 }).notNull(),
+  jobDescription: text("job_desctiption").notNull(), // Keep the same column name in DB, alias in code
+  duration: varchar("duration", { length: 50 }).notNull(),
+  deadline: date("deadline").notNull(),
+  type: varchar("type", { length: 50 }).notNull(),
 });
 
 export const Dusers = pgTable("usersT", {
