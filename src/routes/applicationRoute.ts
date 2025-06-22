@@ -1,13 +1,16 @@
-// Example of a student-only route
-// e.g. in a file like 'src/routes/applicationRoute.ts'
-
 import { Router } from "express";
 import { authUser, checkRole } from "../middleware/auth.middleware";
-import { applyForJob } from "../controller/applicantController";
+import { applyForJob, getApplicantsForPost, updateApplicantStatus } from "../controller/applicantController";
 
 const router = Router();
 
-// Only a logged-in user with the 'student' role can apply for a job.
+// Student applies for a job
 router.post('/posts/:id/apply', authUser, checkRole(['student']), applyForJob);
+
+// Company gets applicants for a post
+router.get('/posts/:id/applicants', authUser, checkRole(['company']), getApplicantsForPost);
+
+// Company updates an applicant's status
+router.patch('/applicants/:applicantId', authUser, checkRole(['company']), updateApplicantStatus);
 
 export default router;

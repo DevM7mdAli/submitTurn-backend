@@ -1,7 +1,7 @@
 import {Request, Response ,NextFunction} from "express";
 import { db } from "../database/client";
 import { posts, companies } from "../database/schema";
-import { eq, and } from "drizzle-orm";
+import { eq, and,SQL } from "drizzle-orm";
 import { AppError } from "../middleware/error.middleware";
 
 export const createPost = async (req: Request, res: Response, next: NextFunction) => {
@@ -50,6 +50,52 @@ export const createPost = async (req: Request, res: Response, next: NextFunction
     }
 };
 
+export const getPosts = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        // 1. Get query parameters from the request
+        const { type, place } = req.query;
+
+        // 2. Build an array of conditions for the where clause
+        const conditions: SQL[] = [];
+
+        if (type) {
+            // In your schema, `type` is on the `posts` table
+            conditions.push(eq(posts.type, type as string));
+        }
+        if (place) {
+            // In your schema, `place` is on the `posts` table (for location/remote)
+            conditions.push(eq(posts.place, place as string));
+        }
+
+        // 3. Build the query
+        const query = db.select({
+            post: posts,
+            company: {
+                name: companies.name,
+                location: companies.location,
+                logo: companies.companyLogo
+            }
+        })
+        .from(posts)
+        .leftJoin(companies, eq(posts.companyid, companies.id));
+
+        // 4. Add the where clause only if there are conditions
+        if (conditions.length > 0) {
+            query.where(and(...conditions));
+        }
+        
+        // 5. Execute the final query
+        const allPosts = await query;
+
+        res.status(200).json({
+            status: "success",
+            results: allPosts.length,
+            data: allPosts,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
 
 export const getCompanyPosts = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -78,8 +124,61 @@ export const getCompanyPosts = async (req: Request, res: Response, next: NextFun
     }
 };
 
-export const updatePost =  async (req:Request, res:Response) => {
+export const updatePost =  async (req:Request, res:Response, next: NextFunction) => {
+    try {
+        const postId = parseInt(req.params.id, 10);
+        const {
+            name,
+            place,
+            postImage,
+            position,
+            jobDescription,
+            duration,
+            deadline,
+            type
+        } = req.body;
 
+        const user = (req as any).user;
+        if (!user) {
+            return next(new AppError(401, "User not authenticated"));
+        }
+
+        const companyResult = await db
+            .select({ id: companies.id })
+            .from(companies)
+            .where(eq(companies.ownerid, user.id));
+
+        if (companyResult.length === 0) {
+            return next(new AppError(404, "Company not found for this user"));
+        }
+        const companyId = companyResult[0].id;
+
+        const postResult = await db.select().from(posts).where(eq(posts.id, postId));
+        if (postResult.length === 0) {
+            return next(new AppError(404, "Post not found"));
+        }
+        if (postResult[0].companyid !== companyId) {
+            return next(new AppError(403, "You are not authorized to update this post"));
+        }
+
+        const updatedPost = await db.update(posts).set({
+            name,
+            place,
+            postImage,
+            position,
+            jobDescription,
+            duration,
+            deadline,
+            type
+        }).where(eq(posts.id, postId)).returning();
+
+        res.status(200).json({
+            status: "success",
+            data: updatedPost[0],
+        });
+    } catch (error) {
+        next(error);
+    }
 };
 
 export const deletePost = async (req: Request, res: Response, next: NextFunction) => {

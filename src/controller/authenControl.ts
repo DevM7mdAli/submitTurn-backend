@@ -31,7 +31,7 @@ export const registerUser = async (req: Request, res: Response, next: NextFuncti
               email,
               password: hashedPassword,
               role,
-              picture: picture || null// <-- Added the picture field here
+              picture: picture || null
           }).returning({ id: Dusers.id });
 
           const newUserId = newUser[0].id;

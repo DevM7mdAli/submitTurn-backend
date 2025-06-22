@@ -1,6 +1,7 @@
 import express , {request , response}from 'express';
 import cors from 'cors';
 import authenss from "./routes/authen"
+import applicationRoute from "./routes/applicationRoute"
 import postRoute from "./routes/postRoute"
 import errorHandler, { AppError } from './middleware/error.middleware';
 import { authUser } from './middleware/auth.middleware';
@@ -23,6 +24,7 @@ app.use(express.json());
 // API routes
 app.use("/api/auth", authenss);
 app.use("/api/post", postRoute);
+app.use("/api/applications", applicationRoute);
 
 // Protected routes
 app.use("/api/protected", authUser);
