@@ -1,4 +1,5 @@
 import express , {request , response}from 'express';
+import cors from 'cors';
 import authenss from "./routes/authen"
 import postRoute from "./routes/postRoute"
 import errorHandler, { AppError } from './middleware/error.middleware';
@@ -7,30 +8,29 @@ import { authUser } from './middleware/auth.middleware';
 const app = express();
 const PORT: number= 3000;
 
+// CORS configuration
+const corsOptions = {
+  origin: 'http://localhost:4200',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true
+};
+
+// Apply middlewares
+app.use(cors(corsOptions));
 app.use(express.json());
 
-app.use("/auth", authenss);
-app.use("/post", postRoute);
+// API routes
+app.use("/api/auth", authenss);
+app.use("/api/post", postRoute);
 
-app.use(authUser);
-//every route under this authUser middleware is protected
-app.get("/home" , (req,res) => {
+// Protected routes
+app.use("/api/protected", authUser);
+app.get("/api/protected/home", (req,res) => {
   res.send({message: "U r at home", user: (req as any).user})
 });
 
-//test the custom error handling
-//app.get("/", (req, res) => {
- // throw new Error("we are throwing error")
- //let obj: any ={};
- //obj.functionDoesNotExist();
- //throw new AppError(404 , "there this error");
- //res.send({
- //   message: "hi ziyad"
- // })
-//})
-
-
-//custom error handler
+// Error handling
 app.use(errorHandler);
 
 app.listen(PORT, () => {
