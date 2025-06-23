@@ -214,7 +214,7 @@ export const deletePost = async (req: Request, res: Response, next: NextFunction
         // Delete the post
         await db.delete(posts).where(eq(posts.id, postId));
 
-        res.status(204).json({
+        res.status(200).json({
             status: "success", //i have to display a message that the post has been deleted
             data: null,
         });

@@ -25,9 +25,9 @@ export const posts = pgTable("post", {
   postImage: varchar("post_image", { length: 255 }).notNull(), // path or URL
   position: varchar("position", { length: 100 }).notNull(),
   jobDescription: text("job_desctiption").notNull(), // Keep the same column name in DB, alias in code
-  duration: varchar("duration", { length: 50 }).notNull(),
+  duration: varchar("duration", { length: 255 }).notNull(),
   deadline: date("deadline").notNull(),
-  type: varchar("type", { length: 50 }).notNull(),
+  type: varchar("type", { length: 100 }).notNull(),
 });
 
 export const Dusers = pgTable("usersT", {

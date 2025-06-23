@@ -5,32 +5,38 @@ export class AppError extends Error {
 
     constructor(code: number, message: string) {
         super();
-        this.code =code;
+        this.code = code;
         this.message = message;
-        this.stack = (process.env.NODE_ENV === "production")? "" : this.stack;
+        this.stack = (process.env.NODE_ENV === "production") ? "" : this.stack;
     }
 }
 
 const errorHandler: ErrorRequestHandler = (error: any | AppError, req: Request, res: Response, next: NextFunction): void => {
-
-    const code = error.code || 500;
-    const message = error.message;
-    console.log(error);
-
-    if (!(error instanceof AppError)) {
-        res.status(code).send({
-            message: "The problem is on our end. We are working fixing it.",
+    // Handle Multer file upload errors
+    if (error.code === "LIMIT_UNEXPECTED_FILE") {
+         res.status(400).send({
+            message: "Unexpected file field. Please upload your CV using the 'file' field.",
             success: false,
             data: null
         });
-        return;
     }
-    res.status(code).send({
-        message,
+    // You can add more Multer error codes here if needed
+
+    // Handle custom AppError
+    if (error instanceof AppError) {
+        res.status(error.code || 500).send({
+            message: error.message,
+            success: false,
+            data: null
+        });
+    }
+
+    // Default error handler for other errors
+    res.status(500).send({
+        message: "The problem is on our end. We are working fixing it.",
         success: false,
         data: null
     });
-    return;
 }
 
 export default errorHandler;

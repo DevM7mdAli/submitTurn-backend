@@ -3,34 +3,40 @@ import { db } from "../database/client";
 import { applicants, posts, companies, Dusers } from "../database/schema";
 import { eq, and } from "drizzle-orm";
 import { AppError } from "../middleware/error.middleware";
-
-// Student applies for a job
-// ... inside file src/controller/applicantController.ts
+import { minioClient, BUCKET_NAME } from "../utils/minio";
 
 // Student applies for a job
 export const applyForJob = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const postId = parseInt(req.params.id, 10);
-        const { urlCV } = req.body;
-        
         const user = (req as any).user;
-        if (!user) {
-            return next(new AppError(401, "User not authenticated"));
-        }
+        if (!user) return next(new AppError(401, "User not authenticated"));
+
+        // File upload
+        const file = (req as any).file;
+        if (!file) return next(new AppError(400, "CV file is required"));
+
+        // Ensure bucket exists
+        const bucketExists = await minioClient.bucketExists(BUCKET_NAME).catch(() => false);
+        if (!bucketExists) await minioClient.makeBucket(BUCKET_NAME);
+
+        const fileName = `${user.id}_${Date.now()}_${file.originalname}`;
+        await minioClient.putObject(BUCKET_NAME, fileName, file.buffer, file.size, {
+            "Content-Type": file.mimetype,
+        });
+
+        const urlCV = `${BUCKET_NAME}/${fileName}`;
 
         // Check if the post exists
         const postResult = await db.select().from(posts).where(eq(posts.id, postId));
-        if (postResult.length === 0) {
-            return next(new AppError(404, "Post not found"));
-        }
-        
-        const studentId = user.id;
+        if (postResult.length === 0) return next(new AppError(404, "Post not found"));
 
         // Check if student has already applied
-        const existingApplication = await db.select().from(applicants).where(and(eq(applicants.postId, postId), eq(applicants.studentId, studentId)));
-        if (existingApplication.length > 0) {
-            return next(new AppError(400, "You have already applied for this position"));
-        }
+        const studentId = user.id;
+        const existingApplication = await db.select().from(applicants).where(
+            and(eq(applicants.postId, postId), eq(applicants.studentId, studentId))
+        );
+        if (existingApplication.length > 0) return next(new AppError(400, "You have already applied for this position"));
 
         const newApplication = await db.insert(applicants).values({
             postId,
@@ -43,10 +49,20 @@ export const applyForJob = async (req: Request, res: Response, next: NextFunctio
             status: "success",
             data: newApplication[0],
         });
-    } catch (error) {
+    } catch (error: any) {
+        // Handle Multer file upload errors
+        if (error.code === "LIMIT_UNEXPECTED_FILE") {
+            return next(new AppError(400, "Unexpected file field. Please upload your CV using the 'file' field."));
+        }
+        // Handle MinIO errors
+        if (error.message && error.message.includes("MinIO")) {
+            return next(new AppError(500, "File storage error. Please try again later."));
+        }
+        // General error
         next(error);
     }
 };
+
 
 
 // Company gets applicants for a specific post
@@ -141,6 +157,35 @@ export const updateApplicantStatus = async (req: Request, res: Response, next: N
             data: updatedApplicant[0],
         });
 
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const downloadApplicantCV = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const { applicantId } = req.params;
+        const user = (req as any).user;
+
+        // Find applicant and get urlCV
+        const application = await db.select().from(applicants).where(eq(applicants.id, parseInt(applicantId, 10)));
+        if (application.length === 0) return next(new AppError(404, "Application not found"));
+
+        const urlCV = application[0].urlCV;
+        if (!urlCV) return next(new AppError(404, "CV not found"));
+
+        const [bucket, ...fileParts] = urlCV.split("/");
+        const fileName = fileParts.join("/");
+
+        // Stream file from MinIO
+        try {
+            const dataStream = await minioClient.getObject(bucket, fileName);
+            if (!dataStream) return next(new AppError(404, "CV file not found in storage"));
+            res.attachment(fileName);
+            (dataStream as NodeJS.ReadableStream).pipe(res);
+        } catch (err) {
+            return next(new AppError(500, "Error downloading CV"));
+        }
     } catch (error) {
         next(error);
     }
