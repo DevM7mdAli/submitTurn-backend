@@ -1,11 +1,10 @@
 import { Request, Response , NextFunction} from "express";
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
 import { db } from "../database/client";
 import { companies, Dusers } from "../database/schema";
 import { eq } from "drizzle-orm";
 import { AppError } from "../middleware/error.middleware";
-import { assignToken } from "../utils/jwt";
+import { assignToken } from "../utils/jwt"
 
 
 

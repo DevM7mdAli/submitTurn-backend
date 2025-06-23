@@ -10,7 +10,6 @@ export const applyForJob = async (req: Request, res: Response, next: NextFunctio
     try {
         const postId = parseInt(req.params.id, 10);
         const user = (req as any).user;
-        if (!user) return next(new AppError(401, "User not authenticated"));
 
         // File upload
         const file = (req as any).file;
@@ -49,31 +48,16 @@ export const applyForJob = async (req: Request, res: Response, next: NextFunctio
             status: "success",
             data: newApplication[0],
         });
-    } catch (error: any) {
-        // Handle Multer file upload errors
-        if (error.code === "LIMIT_UNEXPECTED_FILE") {
-            return next(new AppError(400, "Unexpected file field. Please upload your CV using the 'file' field."));
-        }
-        // Handle MinIO errors
-        if (error.message && error.message.includes("MinIO")) {
-            return next(new AppError(500, "File storage error. Please try again later."));
-        }
-        // General error
-        next(error);
+    } catch (error) {
+        next(error)
     }
 };
-
-
 
 // Company gets applicants for a specific post
 export const getApplicantsForPost = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const postId = parseInt(req.params.id, 10);
         const user = (req as any).user;
-
-        if (!user) {
-            return next(new AppError(401, "User not authenticated"));
-        }
         
         // Find company for the user
         const companyResult = await db.select({ id: companies.id }).from(companies).where(eq(companies.ownerid, user.id));
@@ -122,10 +106,6 @@ export const updateApplicantStatus = async (req: Request, res: Response, next: N
 
         if (!status || !['pending', 'in-review', 'accepted', 'rejected'].includes(status)) {
             return next(new AppError(400, "Invalid status provided"));
-        }
-
-        if (!user) {
-            return next(new AppError(401, "User not authenticated"));
         }
 
         // Find company for the user

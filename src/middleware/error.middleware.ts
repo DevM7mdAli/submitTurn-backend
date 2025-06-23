@@ -19,8 +19,17 @@ const errorHandler: ErrorRequestHandler = (error: any | AppError, req: Request, 
             success: false,
             data: null
         });
+         return;
     }
-    // You can add more Multer error codes here if needed
+
+    if (error.message && error.message.includes("MinIO")) {
+         res.status(500).send({
+            message: "File storage error. Please try again later.",
+            success: false,
+            data: null
+        });
+        return;
+    }
 
     // Handle custom AppError
     if (error instanceof AppError) {
@@ -29,6 +38,7 @@ const errorHandler: ErrorRequestHandler = (error: any | AppError, req: Request, 
             success: false,
             data: null
         });
+        return;
     }
 
     // Default error handler for other errors
@@ -37,6 +47,7 @@ const errorHandler: ErrorRequestHandler = (error: any | AppError, req: Request, 
         success: false,
         data: null
     });
+    return;
 }
 
 export default errorHandler;

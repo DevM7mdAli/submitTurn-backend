@@ -18,9 +18,6 @@ export const createPost = async (req: Request, res: Response, next: NextFunction
         } = req.body;
         
         const user = (req as any).user;
-        if (!user) {
-            return next(new AppError(401, "User not authenticated"));
-        }
 
         const companyResult = await db.select({ id: companies.id }).from(companies).where(eq(companies.ownerid, user.id));
 
@@ -97,12 +94,41 @@ export const getPosts = async (req: Request, res: Response, next: NextFunction) 
     }
 };
 
+export const getPostById = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const postId = parseInt(req.params.id, 10);
+        if (isNaN(postId)) {
+            return next(new AppError(400, "Invalid post ID"));
+        }
+        
+        const postResult = await db.select({
+            post: posts,
+            company: {
+                name: companies.name,
+                location: companies.location,
+                logo: companies.companyLogo
+            }
+        })
+        .from(posts)
+        .leftJoin(companies, eq(posts.companyid, companies.id))
+        .where(eq(posts.id, postId));
+
+        if (!postResult || postResult.length === 0) {
+            return next(new AppError(404, "Post not found"));
+        }
+
+        res.status(200).json({
+            status: "success",
+            data: postResult[0],
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 export const getCompanyPosts = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = (req as any).user;
-        if (!user) {
-            return next(new AppError(401, "User not authenticated"));
-        }
 
         const companyResult = await db.select({ id: companies.id }).from(companies).where(eq(companies.ownerid, user.id));
 
@@ -139,9 +165,6 @@ export const updatePost =  async (req:Request, res:Response, next: NextFunction)
         } = req.body;
 
         const user = (req as any).user;
-        if (!user) {
-            return next(new AppError(401, "User not authenticated"));
-        }
 
         const companyResult = await db
             .select({ id: companies.id })
@@ -187,9 +210,6 @@ export const deletePost = async (req: Request, res: Response, next: NextFunction
 
         // Get the logged-in user
         const user = (req as any).user;
-        if (!user) {
-            return next(new AppError(401, "User not authenticated"));
-        }
 
         // Find the company associated with this user
         const companyResult = await db
@@ -222,3 +242,4 @@ export const deletePost = async (req: Request, res: Response, next: NextFunction
         next(error);
     }
 };
+

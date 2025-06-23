@@ -9,23 +9,23 @@ const router = Router();
 router.post(
   '/posts/:id/apply',
   authUser,
-  checkRole(['student']),
+  checkRole('student'),
   upload.single('file'), // 'cv' is the field name for the file
   applyForJob
 );
 
 // Company gets applicants for a post
-router.get('/posts/:id/applicants', authUser, checkRole(['company']), getApplicantsForPost);
+router.get('/posts/:id/applicants', authUser, checkRole('company'), getApplicantsForPost);
 
 //company download the file that student upload
 router.get(
   '/applicants/:applicantId/download-cv',
   authUser,
-  checkRole(['company']),
+  checkRole('company'),
   downloadApplicantCV
-);
+); //should test
 
 // Company updates an applicant's status
-router.patch('/applicants/:applicantId', authUser, checkRole(['company']), updateApplicantStatus);
+router.patch('/applicants/:applicantId', authUser, checkRole('company'), updateApplicantStatus);
 
 export default router;

@@ -5,15 +5,6 @@ import { db } from "../database/client";
 import { Dusers } from "../database/schema"; 
 import { eq } from "drizzle-orm"; 
 
-/*
-declare global {
-  namespace Express {
-    interface Request {
-      user?: any;
-    }
-  }
-}
-*/
 
 export const authUser = async (req: Request, res:Response, next:NextFunction) => {
     try {
@@ -43,7 +34,7 @@ export const authUser = async (req: Request, res:Response, next:NextFunction) =>
 
 }
 
-export const checkRole = (roles: string[]) => {
+export const checkRole = (role: string) => {
   return (req: Request, res: Response, next: NextFunction) => {
       const user = (req as any).user;
 
@@ -51,7 +42,7 @@ export const checkRole = (roles: string[]) => {
           return next(new AppError(401, "Authentication error, please log in again."));
       }
 
-      if (!roles.includes(user.role)) {
+      if (!role.includes(user.role)) {
           return next(new AppError(403, "Forbidden: You do not have permission for this action."));
       }
 
