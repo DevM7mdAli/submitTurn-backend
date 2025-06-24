@@ -1,6 +1,6 @@
 import {Request, Response ,NextFunction} from "express";
 import { db } from "../database/client";
-import { posts, companies } from "../database/schema";
+import { posts, companies ,applicants,Dusers} from "../database/schema";
 import { eq, and,SQL } from "drizzle-orm";
 import { AppError } from "../middleware/error.middleware";
 
@@ -94,37 +94,6 @@ export const getPosts = async (req: Request, res: Response, next: NextFunction) 
     }
 };
 
-export const getPostById = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-        const postId = parseInt(req.params.id, 10);
-        if (isNaN(postId)) {
-            return next(new AppError(400, "Invalid post ID"));
-        }
-        
-        const postResult = await db.select({
-            post: posts,
-            company: {
-                name: companies.name,
-                location: companies.location,
-                logo: companies.companyLogo
-            }
-        })
-        .from(posts)
-        .leftJoin(companies, eq(posts.companyid, companies.id))
-        .where(eq(posts.id, postId));
-
-        if (!postResult || postResult.length === 0) {
-            return next(new AppError(404, "Post not found"));
-        }
-
-        res.status(200).json({
-            status: "success",
-            data: postResult[0],
-        });
-    } catch (error) {
-        next(error);
-    }
-};
 
 export const getCompanyPosts = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -243,3 +212,49 @@ export const deletePost = async (req: Request, res: Response, next: NextFunction
     }
 };
 
+export const getPostWithApplicants = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const postId = parseInt(req.params.id, 10);
+        if (isNaN(postId)) {
+            return next(new AppError(400, "Invalid post ID"));
+        }
+
+        // 1. Get Post and Company Info
+        const postResult = await db.select()
+            .from(posts)
+            .leftJoin(companies, eq(posts.companyid, companies.id))
+            .where(eq(posts.id, postId));
+
+        if (postResult.length === 0) {
+            return next(new AppError(404, "Post not found"));
+        }
+
+        // 2. Get Applicants for the post
+        const applicantsResult = await db.select({
+            id: applicants.id,
+            studentId: applicants.studentId,
+            studentName: Dusers.name,
+            urlCV: applicants.urlCV,
+            status: applicants.status
+        })
+        .from(applicants)
+        .leftJoin(Dusers, eq(applicants.studentId, Dusers.id))
+        .where(eq(applicants.postId, postId));
+        
+        // 3. Combine the data
+        const { post, company } = postResult[0];
+        const responseData = {
+            ...post,
+            company: company,
+            applicants: applicantsResult,
+        };
+
+        res.status(200).json({
+            status: "success",
+            data: responseData,
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};

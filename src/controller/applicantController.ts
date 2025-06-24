@@ -3,7 +3,7 @@ import { db } from "../database/client";
 import { applicants, posts, companies, Dusers } from "../database/schema";
 import { eq, and } from "drizzle-orm";
 import { AppError } from "../middleware/error.middleware";
-import { minioClient, BUCKET_NAME } from "../utils/minio";
+import { minioClient, BUCKET_NAME,prefix_minio} from "../utils/minio";
 
 // Student applies for a job
 export const applyForJob = async (req: Request, res: Response, next: NextFunction) => {
@@ -24,7 +24,7 @@ export const applyForJob = async (req: Request, res: Response, next: NextFunctio
             "Content-Type": file.mimetype,
         });
 
-        const urlCV = `${BUCKET_NAME}/${fileName}`;
+        const urlCV = `${prefix_minio}/${BUCKET_NAME}/${fileName}`;
 
         // Check if the post exists
         const postResult = await db.select().from(posts).where(eq(posts.id, postId));
@@ -142,31 +142,3 @@ export const updateApplicantStatus = async (req: Request, res: Response, next: N
     }
 };
 
-export const downloadApplicantCV = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-        const { applicantId } = req.params;
-        const user = (req as any).user;
-
-        // Find applicant and get urlCV
-        const application = await db.select().from(applicants).where(eq(applicants.id, parseInt(applicantId, 10)));
-        if (application.length === 0) return next(new AppError(404, "Application not found"));
-
-        const urlCV = application[0].urlCV;
-        if (!urlCV) return next(new AppError(404, "CV not found"));
-
-        const [bucket, ...fileParts] = urlCV.split("/");
-        const fileName = fileParts.join("/");
-
-        // Stream file from MinIO
-        try {
-            const dataStream = await minioClient.getObject(bucket, fileName);
-            if (!dataStream) return next(new AppError(404, "CV file not found in storage"));
-            res.attachment(fileName);
-            (dataStream as NodeJS.ReadableStream).pipe(res);
-        } catch (err) {
-            return next(new AppError(500, "Error downloading CV"));
-        }
-    } catch (error) {
-        next(error);
-    }
-};

@@ -11,7 +11,7 @@ export const authUser = async (req: Request, res:Response, next:NextFunction) =>
         const header = req.headers.authorization //Bearer kdweddijwoedoij
 
         if(!header || !header?.startsWith("Bearer ")){
-            next(new AppError(401, "user is not authorized"));
+            return next(new AppError(401, "user is not authorized"));
             
         }
 
@@ -24,12 +24,12 @@ export const authUser = async (req: Request, res:Response, next:NextFunction) =>
         }).from(Dusers).where(eq(Dusers.id, payload?.userID));
 
         if(!user || user.length === 0){
-            next(new AppError(401, "user not authorized"))
+            return next(new AppError(401, "user not authorized"))
         }
         (req as any).user= user[0];
         next();
     } catch (error) {
-        next(new AppError(401, "user is not authorized"));
+        return next(new AppError(401, "user is not authorized")); //i edit here yesterday
     }
 
 }
