@@ -245,7 +245,7 @@ export const getPostWithApplicants = async (req: Request, res: Response, next: N
         // 3. Combine the data
         const { post, company } = postResult[0];
         const responseData = {
-            ...post,
+            post,
             company: company,
             applicants: applicantsResult,
         };
