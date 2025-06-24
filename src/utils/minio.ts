@@ -8,6 +8,6 @@ export const minioClient = new Client({
   secretKey: process.env.MINIO_SECRET_KEY || "minioadmin",
 });
 
-export const prefix_minio = "api.s3.dev.is.sa"
+export const prefix_minio = "https://api.s3.dev.is.sa"
 
 export const BUCKET_NAME = process.env.MINIO_BUCKET || "resumes";
