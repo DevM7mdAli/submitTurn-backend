@@ -14,7 +14,7 @@ const router: Router = Router();
 
 //anyone can view posts
 router.get("/student",authUser, getPosts);
-router.get("specifc/:id",authUser,getPostById)
+router.get("/specific/:id", authUser, getPostById)
 
 
 
