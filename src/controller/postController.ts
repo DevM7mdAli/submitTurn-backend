@@ -49,14 +49,15 @@ export const createPost = async (req: Request, res: Response, next: NextFunction
 
 export const getPosts = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        // 1. Get query parameters from the request
+        // i should test and refactor
+        //query parameters from the request
         const { type, place } = req.query;
 
-        // 2. Build an array of conditions for the where clause
+        //build an array of conditions
         const conditions: SQL[] = [];
 
         if (type) {
-            // In your schema, `type` is on the `posts` table
+            //in your schema, `type` is on the `posts` table
             conditions.push(eq(posts.type, type as string));
         }
         if (place) {
