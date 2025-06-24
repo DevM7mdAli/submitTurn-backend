@@ -5,17 +5,16 @@ import { eq, and } from "drizzle-orm";
 import { AppError } from "../middleware/error.middleware";
 import { minioClient, BUCKET_NAME,prefix_minio} from "../utils/minio";
 
-// Student applies for a job
+//student applies for a job
 export const applyForJob = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const postId = parseInt(req.params.id, 10);
         const user = (req as any).user;
 
-        // File upload
+        //upload
         const file = (req as any).file;
         if (!file) return next(new AppError(400, "CV file is required"));
 
-        // Ensure bucket exists
         const bucketExists = await minioClient.bucketExists(BUCKET_NAME).catch(() => false);
         if (!bucketExists) await minioClient.makeBucket(BUCKET_NAME);
 
@@ -26,11 +25,9 @@ export const applyForJob = async (req: Request, res: Response, next: NextFunctio
 
         const urlCV = `${prefix_minio}/${BUCKET_NAME}/${fileName}`;
 
-        // Check if the post exists
         const postResult = await db.select().from(posts).where(eq(posts.id, postId));
         if (postResult.length === 0) return next(new AppError(404, "Post not found"));
 
-        // Check if student has already applied
         const studentId = user.id;
         const existingApplication = await db.select().from(applicants).where(
             and(eq(applicants.postId, postId), eq(applicants.studentId, studentId))

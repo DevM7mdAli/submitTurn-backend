@@ -4,7 +4,6 @@ import authenss from "./routes/authen"
 import applicationRoute from "./routes/applicationRoute"
 import postRoute from "./routes/postRoute"
 import errorHandler from './middleware/error.middleware';
-import { authUser } from './middleware/auth.middleware';
 
 const app = express();
 const PORT: number= 3000;
@@ -26,12 +25,6 @@ app.use("/api/auth", authenss);
 app.use("/api/post", postRoute);
 app.use("/api/applications", applicationRoute);
 
-// Protected routes
-//clean code !!!!!!!!!!!!!!
-app.use("/api/protected", authUser);
-app.get("/api/protected/home", (req,res) => {
-  res.send({message: "U r at home", user: (req as any).user})
-});
 
 /*app.all('*', (req, res) => {
   res.status(404).send('404 - Page not found');
