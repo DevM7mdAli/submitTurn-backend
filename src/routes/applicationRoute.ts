@@ -18,7 +18,6 @@ router.post(
 // Company gets applicants for a post
 router.get('/posts/:id/applicants', authUser, checkRole('company'), getApplicantsForPost);
 
-
 // Company updates an applicant's status
 router.patch('/applicants/:applicantId', authUser, checkRole('company'), updateApplicantStatus);
 

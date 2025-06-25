@@ -19,7 +19,7 @@ export const registerUser = async (req: Request, res: Response, next: NextFuncti
       
       const existingUser = await db.select().from(Dusers).where(eq(Dusers.email, email));
       if (existingUser.length > 0) {
-          return next(new AppError(409, "User with this email already exists."));
+          return next(new AppError(401, "this email already exists."));
       }
 
       const hashedPassword = await bcrypt.hash(password, 10);

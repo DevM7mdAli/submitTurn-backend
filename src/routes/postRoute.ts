@@ -23,7 +23,7 @@ router.get("/student",authUser, getPosts);
 router.get('/specific/:id',authUser, checkRole('company'),getPostWithApplicants);
 router.get("/display", authUser, checkRole('company'), getCompanyPosts);
 router.post("/create", authUser, checkRole('company'), createPost);
-router.put("/:id", authUser, checkRole('company'), updatePost); //patch later 
+router.patch("/:id", authUser, checkRole('company'), updatePost); //patch later 
 router.delete("/:id", authUser, checkRole('company'), deletePost);
 
 export default router;
