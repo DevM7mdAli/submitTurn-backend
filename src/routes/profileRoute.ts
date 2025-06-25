@@ -4,7 +4,7 @@ import { authUser } from "../middleware/auth.middleware";
 
 const router: Router = Router();
 
-router.get("",authUser,getProfile);
+router.get("/",authUser,getProfile);
 router.patch("/edit",authUser,editProfile);
 
 
