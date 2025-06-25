@@ -1,6 +1,6 @@
 import express from 'express';
 import cors from 'cors';
-import authenss from "./routes/authen"
+import authenss from "./routes/signRoute"
 import applicationRoute from "./routes/applicationRoute"
 import postRoute from "./routes/postRoute"
 import profileRoute from "./routes/profileRoute"

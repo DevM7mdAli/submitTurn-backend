@@ -5,6 +5,7 @@ import { companies, Dusers } from "../database/schema";
 import { eq } from "drizzle-orm";
 import { AppError } from "../middleware/error.middleware";
 import { assignToken } from "../utils/jwt"
+import { minioClient, BUCKET_NAME, prefix_minio } from "../utils/minio";
 
 
 
@@ -12,6 +13,7 @@ import { assignToken } from "../utils/jwt"
 export const registerUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
       const { name, email, password, role, picture, ...companyDetails } = req.body;
+      const files= (req as any).files
 
       if (!name || !email || !password || !role) {
           return next(new AppError(400, "Name, email, password, and role are required."));
@@ -22,30 +24,34 @@ export const registerUser = async (req: Request, res: Response, next: NextFuncti
           return next(new AppError(401, "this email already exists."));
       }
 
+      let pictureUrl: string| undefined;
+      let companyLogoUrl: string undefined;
+
       const hashedPassword = await bcrypt.hash(password, 10);
 
-      const result = await db.transaction(async (tx) => {
-          const newUser = await tx.insert(Dusers).values({
+      const result = await db.transaction(async (transaction) => {
+          const newUser = await transaction.insert(Dusers).values({
               name,
               email,
               password: hashedPassword,
               role,
-              picture: picture || null
+              picture
           }).returning({ id: Dusers.id });
 
           const newUserId = newUser[0].id;
 
           if (role === 'company') {
-              const { companyName, location, companyEmail } = companyDetails;
+              const { companyName, location, companyEmail ,companyLogo} = companyDetails;
               if (!companyName || !companyEmail) {
-                  throw new AppError(400, "For a company role, companyName and companyEmail are required.");
+                  throw new AppError(400, "For a company role, you should provide company information.");
               }
 
-              await tx.insert(companies).values({
+              await transaction.insert(companies).values({
                   ownerid: newUserId,
                   name: companyName,
                   location,
                   companyEmail,
+                  companyLogo
               });
           }
 

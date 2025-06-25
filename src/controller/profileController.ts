@@ -4,6 +4,7 @@ import { Dusers, companies } from "../database/schema";
 import { eq } from "drizzle-orm";
 
 
+
 export const getProfile = async (req:Request, res:Response, next:NextFunction) =>{
     try {
         const user = (req as any).user;
@@ -39,6 +40,10 @@ export const getProfile = async (req:Request, res:Response, next:NextFunction) =
     }
 }
 
-export const editProfile = async (req:Request, res:Response, next:NextFunction) =>{
-
-}
+export const editProfile = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        
+    } catch (error) {
+        next(error);
+    }
+};

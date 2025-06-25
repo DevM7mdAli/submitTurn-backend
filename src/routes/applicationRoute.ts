@@ -7,7 +7,7 @@ const router = Router();
 
 // Student applies for a job
 router.post(
-  '/posts/:id/apply',
+  '/posts/apply/:id',
   authUser,
   checkRole('student'),
   upload.single('file'), // 'cv' is the field name for the file

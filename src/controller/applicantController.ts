@@ -138,4 +138,3 @@ export const updateApplicantStatus = async (req: Request, res: Response, next: N
         next(error);
     }
 };
-
