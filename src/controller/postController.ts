@@ -1,6 +1,6 @@
 import {Request, Response ,NextFunction} from "express";
 import { db } from "../database/client";
-import { posts, companies ,applicants,Dusers} from "../database/schema";
+import { posts, companies ,applicants,Dusers,postType} from "../database/schema";
 import { eq, and,SQL } from "drizzle-orm";
 import { AppError } from "../middleware/error.middleware";
 
@@ -15,6 +15,11 @@ export const createPost = async (req: Request, res: Response, next: NextFunction
             deadline,
             type
         } = req.body;
+
+        if (!postType.enumValues.includes(type)) {
+            return next(new AppError(400, `Invalid post type. Allowed values are: ${postType.enumValues.join(", ")}`));
+        }
+        //i need to check it later if it's work
         
         const user = (req as any).user;
 
@@ -55,8 +60,11 @@ export const getPosts = async (req: Request, res: Response, next: NextFunction) 
         const conditions: SQL[] = [];
 
         if (type) {
-            //in your schema, `type` is on the `posts` table
-            conditions.push(eq(posts.type, type as string));
+            const postTypeValue = type as typeof postType.enumValues[number];
+            if (!postType.enumValues.includes(postTypeValue)) {
+                return next(new AppError(400, `Invalid type parameter. Allowed values are: ${postType.enumValues.join(', ')}`));
+            }
+            conditions.push(eq(posts.type, postTypeValue));
         }
         if (place) {
             // In your schema, `place` is on the `posts` table (for location/remote)
@@ -131,6 +139,10 @@ export const updatePost =  async (req:Request, res:Response, next: NextFunction)
             deadline,
             type
         } = req.body;
+
+        if (type && !postType.enumValues.includes(type)) {
+            return next(new AppError(400, `Invalid post type. Allowed values are: ${postType.enumValues.join(", ")}`));
+        }
 
         const user = (req as any).user;
 
