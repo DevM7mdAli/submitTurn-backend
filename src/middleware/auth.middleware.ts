@@ -21,7 +21,7 @@ export const authUser = async (req: Request, res:Response, next:NextFunction) =>
           id:Dusers.id,
           email : Dusers.email,
           role:Dusers.role
-        }).from(Dusers).where(eq(Dusers.id, payload?.userID));
+        }).from(Dusers).where(eq(Dusers.id, payload.id));
 
         if(!user || user.length === 0){
             return next(new AppError(401, "user not authorized"))
