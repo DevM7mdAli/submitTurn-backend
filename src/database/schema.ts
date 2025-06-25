@@ -4,7 +4,7 @@ export const applicants = pgTable("T_applicant", {
   id: serial("id").primaryKey(),
   postId: integer("post_id").notNull(),       // FK to posts table
   studentId: integer("student_id").notNull(), // FK to users table (students)
-  urlCV: varchar("url_cv", { length: 255 }),  // URL to the CV
+  urlCV: varchar("url_cv", { length: 255 }).notNull(),  // URL to the CV
   status: varchar("status", { length: 50 }),  // e.g., pending, accepted, rejected
 });
 

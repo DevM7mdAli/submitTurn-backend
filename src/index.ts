@@ -3,6 +3,7 @@ import cors from 'cors';
 import authenss from "./routes/authen"
 import applicationRoute from "./routes/applicationRoute"
 import postRoute from "./routes/postRoute"
+import profileRoute from "./routes/profileRoute"
 import errorHandler from './middleware/error.middleware';
 
 const app = express();
@@ -24,6 +25,7 @@ app.use(express.json());
 app.use("/api/auth", authenss);
 app.use("/api/post", postRoute);
 app.use("/api/applications", applicationRoute);
+app.use("/api/profile",profileRoute);
 
 
 /*app.all('*', (req, res) => {
