@@ -9,7 +9,6 @@ export const createPost = async (req: Request, res: Response, next: NextFunction
         const {
             name,
             place,
-            postImage,
             position,
             jobDescription,
             duration,
@@ -30,7 +29,6 @@ export const createPost = async (req: Request, res: Response, next: NextFunction
             companyid: companyId,
             name,
             place,
-            postImage,
             position,
             jobDescription,
             duration,
@@ -157,7 +155,6 @@ export const updatePost =  async (req:Request, res:Response, next: NextFunction)
         const updatedPost = await db.update(posts).set({
             name,
             place,
-            postImage,
             position,
             jobDescription,
             duration,

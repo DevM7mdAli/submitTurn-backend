@@ -21,8 +21,7 @@ export const posts = pgTable("post", {
   id: serial("id").primaryKey(),
   companyid: integer("companyid").notNull(), // Foreign key to company table
   name: varchar("name", { length: 100 }).notNull(),
-  place: varchar("place", { length: 100 }).notNull(),
-  postImage: varchar("post_image", { length: 255 }).notNull(), // path or URL
+  place: varchar("place", { length: 100 }).notNull(), // path or URL
   position: varchar("position", { length: 100 }).notNull(),
   jobDescription: text("job_desctiption").notNull(), // Keep the same column name in DB, alias in code
   duration: varchar("duration", { length: 255 }).notNull(),
