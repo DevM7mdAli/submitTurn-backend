@@ -24,8 +24,8 @@ export const registerUser = async (req: Request, res: Response, next: NextFuncti
           return next(new AppError(401, "this email already exists."));
       }
 
-      let pictureUrl: string| undefined;
-      let companyLogoUrl: string undefined;
+      let pictureUrl: string ;
+      let companyLogoUrl: string;
 
       const hashedPassword = await bcrypt.hash(password, 10);
 
