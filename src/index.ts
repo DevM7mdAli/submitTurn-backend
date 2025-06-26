@@ -5,6 +5,7 @@ import applicationRoute from "./routes/applicationRoute"
 import postRoute from "./routes/postRoute"
 import profileRoute from "./routes/profileRoute"
 import errorHandler from './middleware/error.middleware';
+import { swaggerSpec, swaggerUi } from './swagger';
 
 const app = express();
 const PORT: number= 3000;
@@ -27,6 +28,7 @@ app.use("/api/post", postRoute);
 app.use("/api/applications", applicationRoute);
 app.use("/api/profile",profileRoute);
 
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 /*app.all('*', (req, res) => {
   res.status(404).send('404 - Page not found');
