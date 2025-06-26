@@ -298,3 +298,36 @@ export const getPostWithApplicants = async (req: Request, res: Response, next: N
         next(error);
     }
 };
+
+export const getPostById = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const postId = parseInt(req.params.id, 10);
+        if (isNaN(postId)) {
+            return next(new AppError(400, "Invalid post ID"));
+        }
+
+        const postResult = await db.select()
+            .from(posts)
+            .leftJoin(companies, eq(posts.companyid, companies.id))
+            .where(eq(posts.id, postId));
+
+        if (postResult.length === 0) {
+            return next(new AppError(404, "Post not found"));
+        }
+        
+        // 3. Combine the data
+        const { post, company } = postResult[0];
+        const responseData = {
+            post: postResult[0],
+            company: company
+        };
+
+        res.status(200).json({
+            status: "success",
+            data: responseData,
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};

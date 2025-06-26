@@ -1,10 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { AppError } from "./error.middleware";
 import { verifyToken } from "../utils/jwt";
-import { db } from "../database/client"; 
-import { Dusers } from "../database/schema"; 
-import { eq } from "drizzle-orm"; 
-
 
 export const authUser = async (req: Request, res:Response, next:NextFunction) => {
     try {
@@ -33,7 +29,7 @@ export const checkRole = (role: string) => {
       }
 
       if (!role.includes(user.role)) {
-          return next(new AppError(403, "Forbidden: You do not have permission for this action."));
+          return next(new AppError(403, "You do not have permission for this action."));
       }
 
       next();

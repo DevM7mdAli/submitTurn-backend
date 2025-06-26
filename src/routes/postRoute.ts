@@ -6,6 +6,7 @@ import {
     updatePost,
     deletePost,
     getPostWithApplicants,
+    getPostById
  } from "../controller/postController";
 import { authUser,checkRole} from "../middleware/auth.middleware";
 
@@ -15,8 +16,8 @@ const router: Router = Router();
 
 
 //anyone can view posts
-router.get("/student",authUser, getPosts);
-
+router.get("/student",authUser, getPosts); //by type or place ??
+router.get("/choose/:id",authUser,getPostById)
 
 
 //COMPANY THINGS
