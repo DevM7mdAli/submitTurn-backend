@@ -91,10 +91,26 @@ export const getPosts = async (req: Request, res: Response, next: NextFunction) 
         // 5. Execute the final query
         const allPosts = await query;
 
+        // Restructure the data to match the desired format
+        const formattedPosts = allPosts.map(({ post, company }) => ({
+            id: post.id,
+            companyid: post.companyid,
+            name: post.name,
+            place: post.place,
+            postImage: company?.logo ?? null,
+            position: post.position,
+            jobDescription: post.jobDescription,
+            duration: post.duration,
+            deadline: post.deadline,
+            type: post.type,
+            companyName: company?.name ?? null,
+            companyLocation: company?.location ?? null
+        }));
+
         res.status(200).json({
             status: "success",
-            results: allPosts.length,
-            data: allPosts,
+            results: formattedPosts.length,
+            data: formattedPosts,
         });
     } catch (error) {
         next(error);
