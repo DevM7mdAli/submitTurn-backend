@@ -20,7 +20,7 @@ export const authUser = async (req: Request, res:Response, next:NextFunction) =>
 
 }
 
-export const checkRole = (role: string) => {
+export const checkRole = (...roles: string[]) => {
   return (req: Request, res: Response, next: NextFunction) => {
       const user = (req as any).user;
 
@@ -28,7 +28,7 @@ export const checkRole = (role: string) => {
           return next(new AppError(401, "Authentication error, please log in again."));
       }
 
-      if (!role.includes(user.role)) {
+      if (!roles.includes(user.role)) {
           return next(new AppError(403, "You do not have permission for this action."));
       }
 

@@ -3,6 +3,7 @@ import { db } from "../database/client";
 import { posts, companies ,applicants,Dusers,postType} from "../database/schema";
 import { eq, and,SQL } from "drizzle-orm";
 import { AppError } from "../middleware/error.middleware";
+import { duration } from "drizzle-orm/gel-core";
 
 export const createPost = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -252,14 +253,13 @@ export const deletePost = async (req: Request, res: Response, next: NextFunction
     }
 };
 
-export const getPostWithApplicants = async (req: Request, res: Response, next: NextFunction) => {
+export const getPostWith = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const postId = parseInt(req.params.id, 10);
         if (isNaN(postId)) {
             return next(new AppError(400, "Invalid post ID"));
         }
 
-        // 1. Get Post and Company Info
         const postResult = await db.select()
             .from(posts)
             .leftJoin(companies, eq(posts.companyid, companies.id))
@@ -269,7 +269,30 @@ export const getPostWithApplicants = async (req: Request, res: Response, next: N
             return next(new AppError(404, "Post not found"));
         }
 
-        // 2. Get Applicants for the post
+        const { post, company } = postResult[0];
+        const user = (req as any).user;
+
+        if (user.role === "student") {
+        
+            const responseData = {
+                name: post.name,
+                place: post.place,
+                position: post.position,
+                jobDescription: post.jobDescription,
+                duration: post.duration,
+                deadline: post.deadline,
+                type: post.type,
+                companyName: company?.name ?? null,
+                location: company?.location ?? null,
+                companyEmail: company?.companyEmail ?? null,
+                companyLogo: company?.companyLogo ?? null
+            };
+            res.status(200).json({
+                status: "success",
+                data: responseData,
+            });
+        }
+
         const applicantsResult = await db.select({
             id: applicants.id,
             studentId: applicants.studentId,
@@ -281,45 +304,19 @@ export const getPostWithApplicants = async (req: Request, res: Response, next: N
         .leftJoin(Dusers, eq(applicants.studentId, Dusers.id))
         .where(eq(applicants.postId, postId));
         
-        // 3. Combine the data
-        const { post, company } = postResult[0];
         const responseData = {
-            post,
-            company: company,
+            postName: post.name,
+            postPlace: post.place,
+            postPostion:post.position,
+            jobDescription:post.jobDescription,
+            duration:post.duration,
+            deadline:post.deadline,
+            type:post.position,
+            companyName: company?.name,
+            location: company?.location,
+            companyEmail: company?.companyEmail,
+            companyLogo: company?.companyLogo,
             applicants: applicantsResult,
-        };
-
-        res.status(200).json({
-            status: "success",
-            data: responseData,
-        });
-
-    } catch (error) {
-        next(error);
-    }
-};
-
-export const getPostById = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-        const postId = parseInt(req.params.id, 10);
-        if (isNaN(postId)) {
-            return next(new AppError(400, "Invalid post ID"));
-        }
-
-        const postResult = await db.select()
-            .from(posts)
-            .leftJoin(companies, eq(posts.companyid, companies.id))
-            .where(eq(posts.id, postId));
-
-        if (postResult.length === 0) {
-            return next(new AppError(404, "Post not found"));
-        }
-        
-        // 3. Combine the data
-        const { post, company } = postResult[0];
-        const responseData = {
-            post: postResult[0],
-            company: company
         };
 
         res.status(200).json({
