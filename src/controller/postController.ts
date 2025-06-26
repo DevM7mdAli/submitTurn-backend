@@ -77,7 +77,8 @@ export const getPosts = async (req: Request, res: Response, next: NextFunction) 
             company: {
                 name: companies.name,
                 location: companies.location,
-                logo: companies.companyLogo
+                logo: companies.companyLogo,
+                company_email: companies.companyEmail
             }
         })
         .from(posts)
@@ -104,7 +105,8 @@ export const getPosts = async (req: Request, res: Response, next: NextFunction) 
             deadline: post.deadline,
             type: post.type,
             companyName: company?.name ?? null,
-            companyLocation: company?.location ?? null
+            companyLocation: company?.location ?? null,
+            companyEmail: company?.company_email
         }));
 
         res.status(200).json({
@@ -129,12 +131,24 @@ export const getCompanyPosts = async (req: Request, res: Response, next: NextFun
         }
         const companyId = companyResult[0].id;
 
-        const companyPosts = await db.select().from(posts).where(eq(posts.companyid, companyId));
+        const companyPosts = await db
+            .select({
+            post: posts,
+            companyEmail: companies.companyEmail
+            })
+            .from(posts)
+            .leftJoin(companies, eq(posts.companyid, companies.id))
+            .where(eq(posts.companyid, companyId));
+
+        const formattedPosts = companyPosts.map(({ post, companyEmail }) => ({
+            ...post,
+            companyEmail
+        }));
 
         res.status(200).json({
             status: "success",
-            results: companyPosts.length,
-            data: companyPosts,
+            results: formattedPosts.length,
+            data: formattedPosts,
         });
 
     } catch (error) {
