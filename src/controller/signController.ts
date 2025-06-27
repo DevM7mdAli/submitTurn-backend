@@ -12,8 +12,8 @@ import { minioClient, BUCKET_NAME, prefix_minio } from "../utils/minio";
 
 export const registerUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
-      const { name, email: rawEmail, password: rawPassword, role, picture, ...companyDetails } = req.body;
-      const files= (req as any).files
+      const { name, email: rawEmail, password: rawPassword, role, ...companyDetails } = req.body;
+      const files = (req as any).files;
 
     // Sanitize email
     const email = rawEmail.toLowerCase().trim();
@@ -44,8 +44,45 @@ export const registerUser = async (req: Request, res: Response, next: NextFuncti
           return next(new AppError(401, "this email already exists."));
       }
 
-      let pictureUrl: string ;
-      let companyLogoUrl: string;
+      let pictureUrl: string | null = null;
+      let companyLogoUrl: string | null = null;
+      
+      // Process uploaded files if they exist
+      if (files) {
+        // Handle profile picture
+        if (files.picture && files.picture.length > 0) {
+          const pictureFile = files.picture[0];
+          const pictureFilename = `profile_${Date.now()}_${pictureFile.originalname}`;
+          
+          // Upload to MinIO
+          await minioClient.putObject(
+            BUCKET_NAME,
+            pictureFilename,
+            pictureFile.buffer,
+            pictureFile.size,
+            { 'Content-Type': pictureFile.mimetype }
+          );
+          
+          pictureUrl = `${prefix_minio}/${BUCKET_NAME}/${pictureFilename}`;
+        }
+        
+        // Handle company logo if role is company
+        if (role === 'company' && files.companyLogo && files.companyLogo.length > 0) {
+          const logoFile = files.companyLogo[0];
+          const logoFilename = `company_${Date.now()}_${logoFile.originalname}`;
+          
+          // Upload to MinIO
+          await minioClient.putObject(
+            BUCKET_NAME,
+            logoFilename,
+            logoFile.buffer,
+            logoFile.size,
+            { 'Content-Type': logoFile.mimetype }
+          );
+          
+          companyLogoUrl = `${prefix_minio}/${BUCKET_NAME}/${logoFilename}`;
+        }
+      }
 
       const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -55,13 +92,13 @@ export const registerUser = async (req: Request, res: Response, next: NextFuncti
               email,
               password: hashedPassword,
               role,
-              picture
+              picture: pictureUrl
           }).returning({ id: Dusers.id });
 
           const newUserId = newUser[0].id;
 
           if (role === 'company') {
-              const { companyName, location, companyEmail ,companyLogo} = companyDetails;
+              const { companyName, location, companyEmail } = companyDetails;
               if (!companyName || !companyEmail) {
                   throw new AppError(400, "For a company role, you should provide company information.");
               }
@@ -71,7 +108,7 @@ export const registerUser = async (req: Request, res: Response, next: NextFuncti
                   name: companyName,
                   location,
                   companyEmail,
-                  companyLogo
+                  companyLogo: companyLogoUrl
               });
           }
 
