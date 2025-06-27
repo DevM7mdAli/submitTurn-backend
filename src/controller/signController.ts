@@ -12,8 +12,28 @@ import { minioClient, BUCKET_NAME, prefix_minio } from "../utils/minio";
 
 export const registerUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
-      const { name, email, password, role, picture, ...companyDetails } = req.body;
+      const { name, email: rawEmail, password: rawPassword, role, picture, ...companyDetails } = req.body;
       const files= (req as any).files
+
+    // Sanitize email
+    const email = rawEmail.toLowerCase().trim();
+    const password = rawPassword.trim();
+
+    // Input validation
+    if (!email || !password) {
+      throw new AppError(400, "Email and password are required");
+    }
+    
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      throw new AppError(400, "Invalid email format");
+    }
+
+    // Validate password
+    if (password.length < 6) {
+      throw new AppError(400, "Password must be at least 6 characters long");
+    }
 
       if (!name || !email || !password || !role) {
           return next(new AppError(400, "Name, email, password, and role are required."));
