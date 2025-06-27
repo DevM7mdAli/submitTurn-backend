@@ -305,17 +305,8 @@ export const getPostWith = async (req: Request, res: Response, next: NextFunctio
         .where(eq(applicants.postId, postId));
         
         const responseData = {
-            postName: post.name,
-            postPlace: post.place,
-            postPostion:post.position,
-            jobDescription:post.jobDescription,
-            duration:post.duration,
-            deadline:post.deadline,
-            type:post.position,
-            companyName: company?.name,
-            location: company?.location,
-            companyEmail: company?.companyEmail,
-            companyLogo: company?.companyLogo,
+            post,
+            company: company,
             applicants: applicantsResult,
         };
 
