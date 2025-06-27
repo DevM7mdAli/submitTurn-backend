@@ -79,11 +79,27 @@ export const registerUser = async (req: Request, res: Response, next: NextFuncti
 export const loginUser = async (req: Request, res: Response, next:NextFunction) => {
 
     try {
-    const email = req.body?.email;
-    const password = req.body?.password;
-        
-    if (!email || !password){
-      throw new AppError(400, "Email or Passowrd incorrecr")
+
+    const { email: rawEmail, password: rawPassword } = req.body;
+
+    // Sanitize email
+    const email = rawEmail.toLowerCase().trim();
+    const password = rawPassword.trim();
+
+    // Input validation
+    if (!email || !password) {
+      throw new AppError(400, "Email and password are required");
+    }
+    
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      throw new AppError(400, "Invalid email format");
+    }
+
+    // Validate password
+    if (password.length < 6) {
+      throw new AppError(400, "Password must be at least 6 characters long");
     }
     
     const existUser = await db.select().from(Dusers).where(eq(Dusers.email, email));
