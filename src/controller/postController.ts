@@ -99,7 +99,8 @@ export const getPosts = async (req: Request, res: Response, next: NextFunction) 
             companyid: post.companyid,
             name: post.name,
             place: post.place,
-            postImage: company?.logo ?? null,
+            headQuarter : company?.location,
+            companyLogo: company?.logo ,
             position: post.position,
             jobDescription: post.jobDescription,
             duration: post.duration,
@@ -135,15 +136,31 @@ export const getCompanyPosts = async (req: Request, res: Response, next: NextFun
         const companyPosts = await db
             .select({
             post: posts,
-            companyEmail: companies.companyEmail
+            company: {
+                name: companies.name,
+                location: companies.location,
+                logo: companies.companyLogo,
+                company_email: companies.companyEmail
+            }
             })
             .from(posts)
             .leftJoin(companies, eq(posts.companyid, companies.id))
             .where(eq(posts.companyid, companyId));
 
-        const formattedPosts = companyPosts.map(({ post, companyEmail }) => ({
-            ...post,
-            companyEmail
+        const formattedPosts = companyPosts.map(({ post, company }) => ({
+            id: post.id,
+            companyid: post.companyid,
+            name: post.name,
+            place: post.place,
+            headQuarter : company?.location,
+            position: post.position,
+            jobDescription: post.jobDescription,
+            duration: post.duration,
+            deadline: post.deadline,
+            type: post.type,
+            companyName: company?.name ?? null,
+            companyLocation: company?.location ?? null,
+            companyEmail: company?.company_email
         }));
 
         res.status(200).json({
@@ -163,7 +180,6 @@ export const updatePost =  async (req:Request, res:Response, next: NextFunction)
         const {
             name,
             place,
-            postImage,
             position,
             jobDescription,
             duration,
