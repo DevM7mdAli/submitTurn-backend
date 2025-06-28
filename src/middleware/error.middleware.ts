@@ -43,9 +43,11 @@ const errorHandler: ErrorRequestHandler = (error: any | AppError, req: Request, 
 
     // Default error handler for other errors
     res.status(500).send({
-        message: "The problem is on our end. We are working fixing it.",
+        message: process.env.NODE_ENV === "production" 
+            ? "The problem is on our end. We are working fixing it." 
+            : error.message || "Internal server error",
         success: false,
-        data: null
+        data: process.env.NODE_ENV === "production" ? null : { error: error.toString(), stack: error.stack }
     });
     return;
 }

@@ -98,20 +98,20 @@ export const getProfile = async (req:Request, res:Response, next:NextFunction) =
                     company_name: companyProfile[0].name,
                     company_email: companyProfile[0].companyEmail,
                     company_location: companyProfile[0].location,
-                    company_logo:userProfile[0].picture
+                    company_logo: companyProfile[0].companyLogo
+                }
+            });
+        } else {
+            res.status(200).json({
+                status: "success",
+                data: {
+                    name: userProfile[0].name,
+                    email: userProfile[0].email,
+                    role: userProfile[0].role,
+                    picture: userProfile[0].picture,
                 }
             });
         }
-
-        res.status(200).json({
-            status: "success",
-            data: {
-                name: userProfile[0].name,
-                email: userProfile[0].email,
-                role: userProfile[0].role,
-                picture: userProfile[0].picture,
-            }
-        });
     } catch (error) {
         next(error);
     }
@@ -162,7 +162,69 @@ export const getProfile = async (req:Request, res:Response, next:NextFunction) =
  */
 export const editProfile = async (req: Request, res: Response, next: NextFunction) => {
     try {
+        const user = (req as any).user;
+        const { name, email, company_name, company_location, company_email } = req.body;
+
+        // Update user data
+        const userUpdateData: any = {};
+        if (name) userUpdateData.name = name;
+        if (email) userUpdateData.email = email;
+
+        // Update user profile
+        if (Object.keys(userUpdateData).length > 0) {
+            await db
+                .update(Dusers)
+                .set(userUpdateData)
+                .where(eq(Dusers.id, user.id));
+        }
+
+        // If user is a company, update company data
+        if (user.role === "company" && (company_name || company_location || company_email)) {
+            const companyUpdateData: any = {};
+            if (company_name) companyUpdateData.name = company_name;
+            if (company_location) companyUpdateData.location = company_location;
+            if (company_email) companyUpdateData.companyEmail = company_email;
+
+            // Update company profile
+            if (Object.keys(companyUpdateData).length > 0) {
+                await db
+                    .update(companies)
+                    .set(companyUpdateData)
+                    .where(eq(companies.ownerid, user.id));
+            }
+        }
+
+        // Return updated profile
+        const userProfile = await db.select().from(Dusers).where(eq(Dusers.id, user.id));
         
+        if (user.role === "company") {
+            const companyProfile = await db.select().from(companies).where(eq(companies.ownerid, user.id));
+            res.status(200).json({
+                status: "success",
+                message: "Profile updated successfully",
+                data: {
+                    name: userProfile[0].name,
+                    email: userProfile[0].email,
+                    role: userProfile[0].role,
+                    picture: userProfile[0].picture,
+                    company_name: companyProfile[0].name,
+                    company_email: companyProfile[0].companyEmail,
+                    company_location: companyProfile[0].location,
+                    company_logo: companyProfile[0].companyLogo
+                }
+            });
+        } else {
+            res.status(200).json({
+                status: "success",
+                message: "Profile updated successfully",
+                data: {
+                    name: userProfile[0].name,
+                    email: userProfile[0].email,
+                    role: userProfile[0].role,
+                    picture: userProfile[0].picture,
+                }
+            });
+        }
     } catch (error) {
         next(error);
     }
