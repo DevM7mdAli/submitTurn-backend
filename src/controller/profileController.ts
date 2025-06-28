@@ -96,7 +96,8 @@ export const getProfile = async (req:Request, res:Response, next:NextFunction) =
                     role: userProfile[0].role,
                     picture: userProfile[0].picture,
                     company_name: companyProfile[0].name,
-                    company_location: companyProfile[0].companyEmail,
+                    company_email: companyProfile[0].companyEmail,
+                    company_location: companyProfile[0].location,
                     company_logo:userProfile[0].picture
                 }
             });
