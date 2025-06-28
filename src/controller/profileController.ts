@@ -94,7 +94,7 @@ export const getProfile = async (req:Request, res:Response, next:NextFunction) =
                     name: userProfile[0].name,
                     email: userProfile[0].email,
                     role: userProfile[0].role,
-                    Owner_picture: userProfile[0].picture,
+                    picture: userProfile[0].picture,
                     company_name: companyProfile[0].name,
                     company_location: companyProfile[0].companyEmail,
                     company_logo:userProfile[0].picture

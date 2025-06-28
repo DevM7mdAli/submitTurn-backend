@@ -120,6 +120,7 @@ export const registerUser = async (req: Request, res: Response, next: NextFuncti
         email,
         name,
         role,
+        picture: pictureUrl
       };
       const token = assignToken(tokenPayload);
       res.status(201).json({
@@ -172,10 +173,11 @@ export const loginUser = async (req: Request, res: Response, next:NextFunction) 
     
     const createdUser = existUser[0];
     const tokenPayload = {
-      id:createdUser.id,
-      email:createdUser.email,
-      name:createdUser.name,
-      role:createdUser.role
+      id: createdUser.id,
+      email: createdUser.email,
+      name: createdUser.name,
+      role: createdUser.role,
+      picture: createdUser.picture
     };
     const token = assignToken(tokenPayload);
     res.status(200).json({message:"logged in", data: {token} });
