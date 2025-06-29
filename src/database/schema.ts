@@ -27,6 +27,7 @@ export const posts = pgTable("post", {
   name: varchar("name", { length: 100 }).notNull(),
   place: varchar("place", { length: 100 }).notNull(), 
   position: varchar("position", { length: 100 }).notNull(),
+  contactEmail: varchar("email", { length: 100 }),
   jobDescription: text("job_desctiption").notNull(), // Keep the same column name in DB, alias in code
   duration: varchar("duration", { length: 255 }).notNull(),
   deadline: date("deadline").notNull(),

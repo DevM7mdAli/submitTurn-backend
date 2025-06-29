@@ -11,6 +11,7 @@ export const createPost = async (req: Request, res: Response, next: NextFunction
             name,
             place,
             position,
+            contactEmail,
             jobDescription,
             duration,
             deadline,
@@ -36,6 +37,7 @@ export const createPost = async (req: Request, res: Response, next: NextFunction
             name,
             place,
             position,
+            contactEmail,
             jobDescription,
             duration,
             deadline,
@@ -99,6 +101,7 @@ export const getPosts = async (req: Request, res: Response, next: NextFunction) 
             companyid: post.companyid,
             name: post.name,
             place: post.place,
+            contactEmail: post.contactEmail,
             headQuarter : company?.location,
             companyLogo: company?.logo ,
             position: post.position,
@@ -160,7 +163,8 @@ export const getCompanyPosts = async (req: Request, res: Response, next: NextFun
             type: post.type,
             companyName: company?.name ?? null,
             companyLocation: company?.location ?? null,
-            companyEmail: company?.company_email
+            companyEmail: company?.company_email,
+            contactEmail: post.contactEmail,
         }));
 
         res.status(200).json({
