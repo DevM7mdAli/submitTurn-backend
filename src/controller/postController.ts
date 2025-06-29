@@ -305,6 +305,7 @@ export const getPostWith = async (req: Request, res: Response, next: NextFunctio
                 companyName: company?.name ?? null,
                 location: company?.location ?? null,
                 companyEmail: company?.companyEmail ?? null,
+                contactEmail: post.contactEmail,
                 companyLogo: company?.companyLogo ?? null
             };
             res.status(200).json({
