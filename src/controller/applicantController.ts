@@ -138,3 +138,35 @@ export const updateApplicantStatus = async (req: Request, res: Response, next: N
         next(error);
     }
 };
+
+// Student gets all their applications
+export const getStudentApplications = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const user = (req as any).user;
+
+        // Get all applications for the student with post and company details
+        const applications = await db.select({
+            status: applicants.status,
+            urlCV: applicants.urlCV,
+            postId: posts.id,
+            position: posts.position,
+            companyLogo: companies.companyLogo,
+            companyName: companies.name,
+            type: posts.type,
+            place: posts.place
+        })
+        .from(applicants)
+        .leftJoin(posts, eq(applicants.postId, posts.id))
+        .leftJoin(companies, eq(posts.companyid, companies.id))
+        .where(eq(applicants.studentId, user.id));
+
+        res.status(200).json({
+            status: "success",
+            results: applications.length,
+            data: applications,
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};

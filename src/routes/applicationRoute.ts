@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { authUser, checkRole } from "../middleware/auth.middleware";
-import { applyForJob, getApplicantsForPost, updateApplicantStatus } from "../controller/applicantController";
+import { applyForJob, getApplicantsForPost, updateApplicantStatus, getStudentApplications } from "../controller/applicantController";
 import { upload } from "../middleware/upload.middleware";
 
 const router = Router();
@@ -14,6 +14,8 @@ router.post(
   applyForJob
 );
 
+// Student gets all their applications
+router.get('/applications/user', authUser, checkRole('student'), getStudentApplications);
 
 // Company gets applicants for a post
 router.get('/posts/:id/applicants', authUser, checkRole('company'), getApplicantsForPost);
