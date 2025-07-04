@@ -4,6 +4,7 @@ import authenss from "./routes/signRoute"
 import applicationRoute from "./routes/applicationRoute"
 import postRoute from "./routes/postRoute"
 import profileRoute from "./routes/profileRoute"
+import dashboardRoute from "./routes/dashboardRoute"
 import errorHandler from './middleware/error.middleware';
 import { swaggerSpec, swaggerUi } from './swagger';
 
@@ -27,6 +28,7 @@ app.use("/api/auth", authenss);
 app.use("/api/post", postRoute);
 app.use("/api/applications", applicationRoute);
 app.use("/api/profile",profileRoute);
+app.use('/api/dashboard', dashboardRoute);
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
